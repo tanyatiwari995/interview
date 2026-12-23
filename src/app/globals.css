@@ -1,0 +1,740 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Figma Variables (from get_variable_defs on 1:12437) */
+  --color-brand-primary: #0095da;
+  --color-text-primary: #32353b;
+
+  /* Additional tokens extracted from Figma sections */
+  --color-brand-accent: #e51a4b;
+  --color-brand-accent-hover: #c91541;
+  --color-surface-white: #ffffff;
+  --color-surface-black: #000000;
+  --color-surface-strip: #f7f8f8;
+
+  /* Typography */
+  --font-sans: var(--font-poppins), "Poppins", system-ui, -apple-system, sans-serif;
+  --font-inter: var(--font-inter), "Inter", system-ui, sans-serif;
+  --font-manrope: var(--font-manrope), "Manrope", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  background-color: #ffffff;
+  color: #32353b;
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+/* Prevent horizontal overflow on sections during 3D reveals */
+main,
+section,
+footer {
+  overflow-x: clip;
+}
+
+/* ─── Ambient Mouse-Follow Cursor Aura ───────────────────────────────────── */
+.cursor-aura {
+  width: min(360px, 50vw);
+  height: min(360px, 50vw);
+  border-radius: 9999px;
+  opacity: 0;
+  background: radial-gradient(
+    circle,
+    rgba(229, 26, 75, 0.14) 0%,
+    rgba(0, 149, 218, 0.1) 42%,
+    rgba(0, 149, 218, 0) 72%
+  );
+  filter: blur(24px);
+  transition: opacity 0.35s ease;
+  will-change: transform, opacity;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cursor-aura {
+    display: none !important;
+  }
+}
+
+/* ─── Top Viewport 3D Scroll Progress Hairline ───────────────────────────── */
+.scroll-depth-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  pointer-events: none;
+  transform-origin: left center;
+  transform: scaleX(var(--page-progress, 0));
+  background: linear-gradient(90deg, #e51a4b 0%, #0095da 55%, #e51a4b 100%);
+  box-shadow:
+    0 0 12px rgba(229, 26, 75, 0.72),
+    0 0 22px rgba(0, 149, 218, 0.48);
+  will-change: transform;
+}
+
+/* ─── Event Promo Popup Modal Animation ──────────────────────────────────── */
+@keyframes modal-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-card-in {
+  from {
+    opacity: 0;
+    transform: perspective(1000px) translate3d(0, 26px, -48px) rotateX(6deg)
+      scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+}
+
+.modal-backdrop-enter {
+  animation: modal-backdrop-in 0.3s ease-out both;
+}
+
+.modal-card-enter {
+  animation: modal-card-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ─── Hero Background Crossfade Slideshow ────────────────────────────────── */
+.hero-slide {
+  transform: scale(1.01);
+  transition:
+    opacity 1.35s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 6.5s ease-out;
+  will-change: opacity, transform;
+}
+
+.hero-slide-active {
+  transform: scale(1.06);
+}
+
+@keyframes hero-slide-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.hero-slide-progress {
+  transform-origin: left center;
+  animation-name: hero-slide-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+/* ─── Hero Background Subtle Mouse + Scroll 3D Parallax ──────────────────── */
+[data-hero-parallax] {
+  transform: perspective(1200px)
+    translate3d(
+      var(--hero-px, 0px),
+      calc(var(--hero-py, 0px) + var(--hero-scroll-y, 0px)),
+      var(--hero-scroll-z, 0px)
+    )
+    scale(1.07);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.hero-depth-fg {
+  transform: perspective(1200px)
+    translate3d(
+      calc(var(--hero-px, 0px) * -0.35),
+      calc(var(--hero-py, 0px) * -0.25 + var(--hero-fg-scroll-y, 0px)),
+      0
+    );
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* Gentle above-the-fold hero entrance (starts readable, never blank) */
+@keyframes hero-fade-up {
+  from {
+    opacity: 0;
+    transform: perspective(1000px) translate3d(0, 28px, -36px) rotateX(6deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0deg);
+  }
+}
+
+.hero-enter {
+  animation: hero-fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-enter-delay-1 {
+  animation: hero-fade-up 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.hero-enter-delay-2 {
+  animation: hero-fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+}
+
+.hero-search-glow {
+  box-shadow:
+    0 24px 55px rgba(0, 0, 0, 0.42),
+    0 8px 18px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transform: perspective(1100px) translate3d(0, 0, 0);
+  transition:
+    box-shadow 0.35s ease,
+    border-color 0.35s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-search-glow:hover,
+.hero-search-glow:focus-within {
+  transform: perspective(1100px) translate3d(0, -3px, 18px);
+  box-shadow:
+    0 0 0 1px rgba(229, 26, 75, 0.34),
+    0 0 32px rgba(229, 26, 75, 0.26),
+    0 0 54px rgba(0, 149, 218, 0.18),
+    0 30px 64px rgba(0, 0, 0, 0.45);
+}
+
+/* ─── Scroll-Linked 3D Depth Layers ──────────────────────────────────────── */
+[data-depth="media"] {
+  transform: perspective(1100px)
+    translate3d(0, calc(var(--depth-p, 0) * -28px), 0)
+    rotateX(calc(var(--depth-p, 0) * 3.8deg));
+  box-shadow:
+    0 22px 46px rgba(0, 0, 0, 0.14),
+    0 6px 14px rgba(0, 0, 0, 0.08);
+  will-change: transform;
+}
+
+[data-depth="media-clean"] {
+  transform: perspective(1100px)
+    translate3d(0, calc(var(--depth-p, 0) * -24px), 0)
+    rotateX(calc(var(--depth-p, 0) * 3deg));
+  will-change: transform;
+}
+
+[data-depth="float"] {
+  transform: perspective(1200px)
+    translate3d(0, calc(var(--depth-p, 0) * -36px), 0);
+  box-shadow:
+    0 28px 60px rgba(0, 0, 0, 0.13),
+    0 10px 22px rgba(0, 0, 0, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  will-change: transform;
+}
+
+/* ─── 3D Architectural Scroll Reveal Animations (html.fx-ready) ──────────── */
+html.fx-ready [data-reveal] {
+  opacity: 0;
+  transition:
+    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+html.fx-ready [data-reveal="up"] {
+  transform: perspective(1200px) translate3d(0, 44px, -68px) rotateX(10deg);
+}
+
+html.fx-ready [data-reveal="left"] {
+  transform: perspective(1200px) translate3d(-46px, 8px, -56px) rotateY(10deg);
+}
+
+html.fx-ready [data-reveal="right"] {
+  transform: perspective(1200px) translate3d(46px, 8px, -56px) rotateY(-10deg);
+}
+
+html.fx-ready [data-reveal="scale"] {
+  transform: perspective(1200px) translate3d(0, 26px, -96px) scale(0.93)
+    rotateX(5deg);
+}
+
+html.fx-ready [data-reveal="fade"] {
+  transform: none;
+}
+
+html.fx-ready [data-reveal][data-revealed="true"] {
+  opacity: 1;
+  transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg)
+    rotateY(0deg) scale(1);
+}
+
+/* Ensure continuous scroll-linked 3D depth wins once revealed */
+html.fx-ready [data-reveal][data-depth="media"][data-revealed="true"] {
+  transform: perspective(1100px)
+    translate3d(0, calc(var(--depth-p, 0) * -28px), 0)
+    rotateX(calc(var(--depth-p, 0) * 3.8deg));
+}
+
+html.fx-ready [data-reveal][data-depth="media-clean"][data-revealed="true"] {
+  transform: perspective(1100px)
+    translate3d(0, calc(var(--depth-p, 0) * -24px), 0)
+    rotateX(calc(var(--depth-p, 0) * 3deg));
+}
+
+html.fx-ready [data-reveal][data-depth="float"][data-revealed="true"] {
+  transform: perspective(1200px)
+    translate3d(0, calc(var(--depth-p, 0) * -36px), 0);
+}
+
+html.fx-ready [data-reveal-delay="1"] {
+  --reveal-delay: 80ms;
+}
+
+html.fx-ready [data-reveal-delay="2"] {
+  --reveal-delay: 160ms;
+}
+
+html.fx-ready [data-reveal-delay="3"] {
+  --reveal-delay: 240ms;
+}
+
+html.fx-ready [data-reveal-delay="4"] {
+  --reveal-delay: 320ms;
+}
+
+html.fx-ready [data-reveal-delay="5"] {
+  --reveal-delay: 400ms;
+}
+
+html.fx-ready [data-reveal-delay="6"] {
+  --reveal-delay: 480ms;
+}
+
+/* ─── Interactive 3D Sculpted Card Tilt + Specular Glass Sheen ────────────── */
+[data-interactive-card] {
+  position: relative;
+  transform: perspective(1000px) rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg)) translate3d(0, 0, 0);
+  box-shadow:
+    0 4px 8px rgba(0, 0, 0, 0.05),
+    0 14px 28px rgba(0, 0, 0, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease,
+    border-color 0.3s ease;
+  will-change: transform;
+}
+
+[data-interactive-card]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  background: radial-gradient(
+    280px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(255, 255, 255, 0.42),
+    rgba(229, 26, 75, 0.1) 36%,
+    rgba(0, 149, 218, 0.07) 58%,
+    transparent 76%
+  );
+  transition: opacity 0.32s ease;
+}
+
+[data-interactive-card][data-hovering="true"] {
+  z-index: 10;
+  transform: perspective(1000px) rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg)) translate3d(0, -8px, 24px);
+  box-shadow:
+    0 24px 48px rgba(0, 0, 0, 0.16),
+    0 10px 20px rgba(0, 0, 0, 0.08),
+    0 0 26px rgba(229, 26, 75, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+[data-interactive-card][data-hovering="true"]::before {
+  opacity: 1;
+}
+
+/* ─── Glowing Interactive Buttons ────────────────────────────────────────── */
+@keyframes glow-pulse-accent {
+  0%,
+  100% {
+    box-shadow:
+      0 0 12px rgba(229, 26, 75, 0.32),
+      0 4px 14px rgba(229, 26, 75, 0.22);
+  }
+  50% {
+    box-shadow:
+      0 0 20px rgba(229, 26, 75, 0.52),
+      0 4px 22px rgba(229, 26, 75, 0.32);
+  }
+}
+
+.btn-glow,
+.btn-glow-white,
+.btn-glow-dark,
+.btn-glow-outline,
+.btn-glow-icon {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease,
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+
+/* Shared cursor-tracked radial glow inside buttons */
+.btn-glow::before,
+.btn-glow-white::before,
+.btn-glow-dark::before,
+.btn-glow-outline::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  background: radial-gradient(
+    110px circle at var(--btn-mx, 50%) var(--btn-my, 50%),
+    rgba(255, 255, 255, 0.42),
+    transparent 68%
+  );
+}
+
+/* Light-sweep sheen on hover */
+.btn-glow::after,
+.btn-glow-white::after,
+.btn-glow-dark::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -130%;
+  width: 65%;
+  height: 140%;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Primary crimson glowing button */
+.btn-glow {
+  animation: glow-pulse-accent 3.2s ease-in-out infinite;
+}
+
+.btn-glow:hover {
+  animation: none;
+  transform: translate3d(0, -1.5px, 0);
+  box-shadow:
+    0 0 18px rgba(229, 26, 75, 0.72),
+    0 0 38px rgba(229, 26, 75, 0.45),
+    0 8px 24px rgba(229, 26, 75, 0.35);
+}
+
+.btn-glow:hover::before,
+.btn-glow-white:hover::before,
+.btn-glow-dark:hover::before,
+.btn-glow-outline:hover::before {
+  opacity: 1;
+}
+
+.btn-glow:hover::after,
+.btn-glow-white:hover::after,
+.btn-glow-dark:hover::after {
+  left: 145%;
+}
+
+.btn-glow:active,
+.btn-glow-white:active,
+.btn-glow-dark:active,
+.btn-glow-outline:active,
+.btn-glow-icon:active {
+  transform: translate3d(0, 0, 0) scale(0.97);
+}
+
+/* White pill button (e.g., Header Contact Us) */
+.btn-glow-white {
+  box-shadow: 0 0 16px rgba(255, 255, 255, 0.25);
+}
+
+.btn-glow-white:hover {
+  transform: translate3d(0, -1.5px, 0);
+  box-shadow:
+    0 0 20px rgba(255, 255, 255, 0.78),
+    0 0 40px rgba(0, 149, 218, 0.48),
+    0 8px 24px rgba(0, 0, 0, 0.22);
+}
+
+/* Dark button (e.g., Call Our Experts) */
+.btn-glow-dark {
+  box-shadow: 0 0 12px rgba(0, 149, 218, 0.16);
+}
+
+.btn-glow-dark:hover {
+  transform: translate3d(0, -1.5px, 0);
+  box-shadow:
+    0 0 18px rgba(0, 149, 218, 0.58),
+    0 0 36px rgba(229, 26, 75, 0.32),
+    0 8px 22px rgba(0, 0, 0, 0.35);
+}
+
+/* Outline / filter pill / secondary buttons */
+.btn-glow-outline::before {
+  background: radial-gradient(
+    90px circle at var(--btn-mx, 50%) var(--btn-my, 50%),
+    rgba(229, 26, 75, 0.18),
+    transparent 70%
+  );
+}
+
+.btn-glow-outline:hover {
+  transform: translate3d(0, -1px, 0);
+  box-shadow:
+    0 0 14px rgba(229, 26, 75, 0.35),
+    0 0 26px rgba(0, 149, 218, 0.18);
+}
+
+/* Circular icon / play / arrow buttons */
+.btn-glow-icon:hover {
+  transform: scale(1.09);
+  box-shadow:
+    0 0 18px rgba(229, 26, 75, 0.65),
+    0 0 34px rgba(229, 26, 75, 0.35);
+}
+
+/* ─── Scroll-Drawn Buying Journey Timeline Spine ─────────────────────────── */
+.journey-spine-fill {
+  background: linear-gradient(
+    180deg,
+    #e51a4b 0%,
+    #0095da 55%,
+    #e51a4b 100%
+  );
+  transform-origin: top center;
+  transform: scaleY(var(--journey-progress, 0));
+  box-shadow:
+    0 0 10px rgba(229, 26, 75, 0.45),
+    0 0 18px rgba(0, 149, 218, 0.28);
+  will-change: transform;
+}
+
+.journey-spine-tip {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--journey-progress, 0) * 100%);
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  transform: translate(-50%, -50%);
+  background: #ffffff;
+  border: 2.5px solid #e51a4b;
+  opacity: var(--journey-tip-opacity, 0);
+  box-shadow:
+    0 0 12px rgba(229, 26, 75, 0.9),
+    0 0 26px rgba(229, 26, 75, 0.55),
+    0 0 36px rgba(0, 149, 218, 0.45);
+  transition: opacity 0.25s ease;
+  will-change: top, opacity;
+}
+
+.journey-dot {
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.35s ease,
+    scale 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.journey-dot[data-dot-active="true"] {
+  background-color: #e51a4b;
+  scale: 1.3;
+  box-shadow:
+    0 0 0 4px rgba(229, 26, 75, 0.18),
+    0 0 14px rgba(229, 26, 75, 0.75);
+}
+
+/* Keep 3D reveals gentle and strictly inside mobile/tablet screens */
+@media (max-width: 767px) {
+  [data-depth="media"] {
+    transform: perspective(900px)
+      translate3d(0, calc(var(--depth-p, 0) * -12px), 0)
+      rotateX(calc(var(--depth-p, 0) * 1.6deg));
+  }
+
+  [data-depth="media-clean"] {
+    transform: perspective(900px)
+      translate3d(0, calc(var(--depth-p, 0) * -10px), 0)
+      rotateX(calc(var(--depth-p, 0) * 1.2deg));
+  }
+
+  [data-depth="float"] {
+    transform: perspective(900px)
+      translate3d(0, calc(var(--depth-p, 0) * -10px), 0);
+  }
+
+  html.fx-ready [data-reveal="up"],
+  html.fx-ready [data-reveal="left"],
+  html.fx-ready [data-reveal="right"] {
+    transform: perspective(900px) translate3d(0, 22px, -24px) rotateX(4deg);
+  }
+
+  html.fx-ready [data-reveal="scale"] {
+    transform: perspective(900px) translate3d(0, 18px, -32px) scale(0.96);
+  }
+
+  html.fx-ready [data-reveal][data-depth="media"][data-revealed="true"] {
+    transform: perspective(900px)
+      translate3d(0, calc(var(--depth-p, 0) * -12px), 0)
+      rotateX(calc(var(--depth-p, 0) * 1.6deg));
+  }
+
+  html.fx-ready [data-reveal][data-depth="media-clean"][data-revealed="true"] {
+    transform: perspective(900px)
+      translate3d(0, calc(var(--depth-p, 0) * -10px), 0)
+      rotateX(calc(var(--depth-p, 0) * 1.2deg));
+  }
+
+  html.fx-ready [data-reveal][data-depth="float"][data-revealed="true"] {
+    transform: perspective(900px)
+      translate3d(0, calc(var(--depth-p, 0) * -10px), 0);
+  }
+
+  /* Reduce permanent GPU layer pressure on mobile */
+  [data-interactive-card] {
+    will-change: auto;
+  }
+
+  [data-interactive-card][data-hovering="true"] {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+/* Landscape phone tweaks: gentler hero parallax so nothing clips */
+@media (max-height: 500px) and (orientation: landscape) {
+  [data-hero-parallax] {
+    transform: translate3d(0, calc(var(--hero-scroll-y, 0px) * 0.4), 0)
+      scale(1.04);
+  }
+
+  .hero-depth-fg {
+    transform: translate3d(0, calc(var(--hero-fg-scroll-y, 0px) * 0.4), 0);
+  }
+}
+
+/* Touch feedback for interactive cards and glowing buttons */
+@media (hover: none), (pointer: coarse) {
+  .btn-glow:active,
+  .btn-glow-white:active,
+  .btn-glow-dark:active,
+  .btn-glow-outline:active {
+    transform: translate3d(0, 0, 0) scale(0.97);
+  }
+
+  .btn-glow:active {
+    box-shadow:
+      0 0 18px rgba(229, 26, 75, 0.72),
+      0 0 32px rgba(229, 26, 75, 0.42);
+  }
+
+  .btn-glow-white:active {
+    box-shadow:
+      0 0 18px rgba(255, 255, 255, 0.75),
+      0 0 30px rgba(0, 149, 218, 0.45);
+  }
+
+  .btn-glow-dark:active {
+    box-shadow:
+      0 0 18px rgba(0, 149, 218, 0.58),
+      0 0 30px rgba(229, 26, 75, 0.32);
+  }
+
+  .btn-glow-outline:active {
+    box-shadow:
+      0 0 14px rgba(229, 26, 75, 0.38),
+      0 0 22px rgba(0, 149, 218, 0.22);
+  }
+
+  .btn-glow-icon:active {
+    transform: scale(1.06);
+    box-shadow:
+      0 0 16px rgba(229, 26, 75, 0.65),
+      0 0 28px rgba(229, 26, 75, 0.35);
+  }
+
+  [data-interactive-card]:active {
+    box-shadow:
+      0 14px 28px rgba(0, 0, 0, 0.14),
+      0 0 18px rgba(229, 26, 75, 0.16);
+  }
+
+  [data-interactive-card][data-hovering="true"]::before {
+    opacity: 0.75;
+  }
+}
+
+/* ─── Reduced Motion Support ─────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .journey-spine-fill {
+    transform: scaleY(1) !important;
+    transition: none !important;
+  }
+
+  .journey-spine-tip {
+    display: none !important;
+  }
+
+  .journey-dot {
+    transition: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+
+  .cursor-aura,
+  .scroll-depth-bar {
+    display: none !important;
+  }
+
+  .hero-enter,
+  .hero-enter-delay-1,
+  .hero-enter-delay-2,
+  .hero-slide-progress,
+  .modal-backdrop-enter,
+  .modal-card-enter,
+  .btn-glow {
+    animation: none !important;
+  }
+
+  .hero-slide,
+  .hero-slide-active {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  [data-hero-parallax],
+  .hero-depth-fg,
+  [data-depth="media"],
+  [data-depth="media-clean"],
+  [data-depth="float"],
+  [data-interactive-card],
+  html.fx-ready [data-reveal] {
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
